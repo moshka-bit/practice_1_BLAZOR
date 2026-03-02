@@ -1,0 +1,68 @@
+﻿@page "/"
+@using practice_1_BLAZOR.ApiRequest.Model
+@using practice_1_BLAZOR.ApiRequest.Model.Services
+@inject NavigationManager Navigation
+@inject UserService UserService
+
+<PageTitle>Login</PageTitle>
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="text-center">
+        <h1 class="mb-4">Authorization</h1>
+        
+        <div class="d-flex justify-content-center">
+            <form style="width: 23rem;">
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="loginEmail">Email</label>
+                    <input @bind="_authorizationUser.Email" 
+                           id="loginEmail" 
+                           type="email" 
+                           class="form-control form-control-lg" 
+                           maxlength="50"/>
+                </div>
+                
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input @bind="_authorizationUser.Password" 
+                           id="loginPassword" 
+                           type="password" 
+                           class="form-control form-control-lg" 
+                           maxlength="30"/>
+                </div>
+                
+                <div class="pt-1 mb-4">
+                    <button class="btn btn-info btn-lg btn-block" @onclick="AuthorizationUser" type="button">
+                        Log in
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <p class="mb-0">
+                        Don't have an account? 
+                        <a href="/register" class="text-info">Sign up</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    private AuthorizationUser _authorizationUser = new AuthorizationUser();
+    [Inject] private UserService _userService { get; set; }
+
+    private async void AuthorizationUser()
+    {
+        await _userService.LoadUserAsync(_authorizationUser);
+
+        if (UserService.CurrentUser.user.RoleId == 1)
+        {
+            Navigation.NavigateTo("/adminPage");
+        }
+        else
+        {
+            Navigation.NavigateTo("/userPage");
+        }
+    }
+}

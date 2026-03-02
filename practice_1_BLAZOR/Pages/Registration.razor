@@ -1,0 +1,62 @@
+﻿@page "/register"
+@using practice_1_BLAZOR.ApiRequest
+@using practice_1_BLAZOR.ApiRequest.Model
+@inject NavigationManager Navigation
+
+
+<PageTitle>Register</PageTitle>
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="text-center">
+        <h1 class="mb-4">Registration</h1>
+        
+        <div class="d-flex justify-content-center">
+            <form style="width: 23rem;">
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="registerEmail">Email</label>
+                    <input @bind="reqDataUser.Email" id="registerEmail" type="email" class="form-control form-control-lg" maxlength="50"/>
+                </div>
+                
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="registerName">Name</label>
+                    <input @bind="reqDataUser.Name" id="registerName" type="text" class="form-control form-control-lg" maxlength="50"/>
+                </div>
+                
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="registerDescription">Description</label>
+                    <textarea @bind="reqDataUser.Description" id="registerDescription" class="form-control form-control-lg" rows="3" placeholder="Tell us about yourself..." maxlength="300"></textarea>
+                </div>
+                
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="registerPassword">Password</label>
+                    <input @bind="reqDataUser.Password" id="registerPassword" type="password" class="form-control form-control-lg" maxlength="30"/>
+                </div>
+                
+                <div class="pt-1 mb-4">
+                    <button class="btn btn-info btn-lg btn-block" @onclick="AddNewUser" type="button">Sign up</button>
+                </div>
+                
+                <div class="mt-3">
+                    <p class="mb-0">
+                        Already have an account? 
+                        <a href="/" class="text-info">Log in</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ReqDataUser reqDataUser = new ReqDataUser();
+    [Inject] private RequestApi ApiRequest { get; set; }
+
+    private async void AddNewUser()
+    {
+        var reqAddUserData = await ApiRequest.AddNewUser(reqDataUser);
+
+        if (!reqAddUserData.status) return;
+        
+        Navigation.NavigateTo("/");
+    }
+}

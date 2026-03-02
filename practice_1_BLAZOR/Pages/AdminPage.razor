@@ -1,0 +1,303 @@
+﻿@page "/adminPage"
+@using practice_1_BLAZOR.ApiRequest
+@using practice_1_BLAZOR.ApiRequest.Model
+@using practice_1_BLAZOR.ApiRequest.Model.Services
+@inject RequestApi ApiRequest
+@inject UserService UserService
+
+<PageTitle>Admin Panel</PageTitle>
+
+<div class="container mt-4">
+    @if (UserService.CurrentUser?.user != null)
+    {
+        <div class="card mb-4 bg-light">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Информация об администраторе</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>ID:</strong>
+                        <p class="mb-2">@UserService.CurrentUser.user.Id</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Email:</strong>
+                        <p class="mb-2">@UserService.CurrentUser.user.Email</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Имя:</strong>
+                        <p class="mb-2">@UserService.CurrentUser.user.Name</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Роль:</strong>
+                        <p class="mb-2">
+                            <span class="badge bg-danger">Администратор</span>
+                        </p>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(UserService.CurrentUser.user.Description))
+                {
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <strong>Описание:</strong>
+                            <p class="mb-0">@UserService.CurrentUser.user.Description</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Список пользователей</h4>
+            <button class="btn btn-success btn-sm" @onclick="AddNewUser">
+                ➕ Добавить нового пользователя
+            </button>
+        </div>
+        <div class="card-body">
+            @if (users.Any())
+            {
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Имя</th>
+                            <th>Описание</th>
+                            <th>Роль</th>
+                            <th style="width: 150px;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in users)
+                        {
+                            <tr>
+                                <td>@user.Id</td>
+                                <td>@user.Email</td>
+                                <td>@user.Name</td>
+                                <td>@(string.IsNullOrEmpty(user.Description) ? "—" : user.Description)</td>
+                                <td>
+                                    @if (user.RoleId == 1)
+                                    {
+                                        <span class="badge bg-danger">Админ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Пользователь</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning me-1" @onclick="() => OpenEditModal(user)">
+                                        Изменить
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteUser(user)">
+                                        Удалить
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-secondary mb-0">
+                    Нет пользователей для отображения
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (showEditModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">Редактирование пользователя</h5>
+                    <button type="button" class="btn-close" @onclick="CloseEditModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ID</label>
+                        <input type="text" class="form-control" @bind="editingUser.Id" disabled />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" @bind="editingUser.Email" maxlength="50"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control" @bind="editingUser.Name" maxlength="50"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" rows="3" @bind="editingUser.Description" maxlength="300"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" class="form-control" @bind="editingUser.Password" maxlength="30"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль</label>
+                        <input type="text" class="form-control" 
+                               value="@(editingUser.RoleId == 1 ? "Администратор" : "Пользователь")" 
+                               disabled />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseEditModal">Отмена</button>
+                    <button type="button" class="btn btn-warning" @onclick="SaveUser">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showAddModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Добавление нового пользователя</h5>
+                    <button type="button" class="btn-close" @onclick="CloseAddModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control" @bind="newUser.Name" 
+                               maxlength="50"/>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" @bind="newUser.Email" 
+                               maxlength="50"/>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" rows="3" @bind="newUser.Description" 
+                                  maxlength="300"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" class="form-control" @bind="newUser.Password" 
+                               maxlength="30"/>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Роль</label>
+                        <select class="form-select" @bind="newUser.RoleId">
+                            <option value="2">Пользователь</option>
+                            <option value="1">Администратор</option>
+                        </select>
+                    </div>
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseAddModal">Отмена</button>
+                    <button type="button" class="btn btn-success" @onclick="CreateNewUser">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+@code {
+    private List<UserDataShort> users = new();
+    private bool showEditModal = false;
+    private bool showAddModal = false;
+    private UserDataShort editingUser = new();
+    private NewUserWithRole newUser = new NewUserWithRole();
+
+
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        var userData = await ApiRequest.GetAllUsersAsync();
+        users = userData?.data?.users ?? new List<UserDataShort>();
+        StateHasChanged();
+    }
+
+    private void OpenEditModal(UserDataShort user)
+    {
+        editingUser = new UserDataShort
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Name = user.Name,
+            Description = user.Description,
+            Password = user.Password,
+            RoleId = user.RoleId
+        };
+        showEditModal = true;
+    }
+
+    private void CloseEditModal()
+    {
+        showEditModal = false;
+        editingUser = new UserDataShort();
+    }
+
+    private void AddNewUser()
+    {
+        newUser = new NewUserWithRole();
+        showAddModal = true;
+    }
+
+    private void CloseAddModal()
+    {
+        showAddModal = false;
+        newUser = new NewUserWithRole();
+    }
+
+    private async void SaveUser()
+    {
+        var putUser = new PutUser
+        {
+            Email = editingUser.Email,
+            Name = editingUser.Name,
+            Description = editingUser.Description,
+            Password = editingUser.Password
+        };
+        
+        var result = await ApiRequest.PutExistingUser(editingUser.Id, putUser);
+
+        if (result.status)
+        {
+            CloseEditModal();
+        }
+
+        await LoadUsers();
+    }
+
+    private async void DeleteUser(UserDataShort user)
+    {
+        await ApiRequest.DeleteUser(user.Id);
+        await LoadUsers();
+    }
+    
+    private async void CreateNewUser()
+    {
+
+        var result = await ApiRequest.AddNewUserByAdmin(newUser);
+        if (result.status)
+        {
+            CloseAddModal();   
+        }
+        await LoadUsers();
+    }
+}

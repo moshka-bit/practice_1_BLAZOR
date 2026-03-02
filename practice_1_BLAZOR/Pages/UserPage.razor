@@ -1,0 +1,102 @@
+﻿@page "/userPage"
+@using practice_1_BLAZOR.ApiRequest.Model.Services
+@using practice_1_BLAZOR.ApiRequest.Model
+@inject UserService UserService
+
+<PageTitle>Мой профиль</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Добро пожаловать, @(UserService.CurrentUser.user.Name)!</h3>
+                </div>
+                
+                <div class="card-body">
+                    @if (UserService.CurrentUser?.user != null && UserService.CurrentUser.status)
+                    {
+                        <div class="profile-info">
+                            <div class="mb-4">
+                                <h5 class="text-muted mb-3">Ваши данные</h5>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Email:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        @UserService.CurrentUser.user.Email
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Имя:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        @UserService.CurrentUser.user.Name
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Описание:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        @if (!string.IsNullOrEmpty(UserService.CurrentUser.user.Description))
+                                        {
+                                            @UserService.CurrentUser.user.Description
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fst-italic">Описание отсутствует</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Пароль:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        ••••••••
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>ID пользователя:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        @UserService.CurrentUser.user.Id
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Роль:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form-control-plaintext">
+                                        @(UserService.CurrentUser.user.RoleId == 1 ? "Администратор" : "Пользователь")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
